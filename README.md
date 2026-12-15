@@ -38,7 +38,6 @@ Every heavy tool below lives in its own upstream open-source repo. Install only 
 | **SFX & Audio QA** | **Earshot** | 922-design UI/foley/ambience SFX synthesizer + automated listening QA (`earshot critique`) | [`Leonxlnx/earshot`](https://github.com/Leonxlnx/earshot) (`npx skills add Leonxlnx/earshot`) |
 | **Real Soundtracks** | **Real-Sound** | Deterministic mixing/mastering from real licensed recordings locked to picture cue frames | [`Leonxlnx/earshot`](https://github.com/Leonxlnx/earshot) (`real-sound` skill in `skills/`) |
 | **Faux Product UI** | **Stageshow** | Polished mocked product UI illustrations & animated cursor walkthroughs in React/CSS | [`benjitaylor/skills`](https://github.com/benjitaylor/skills) (`npx skills add benjitaylor/skills --skill stageshow`) |
-| **Logos & Wordmarks** | **Make Logo** | Proportioned marks, wordmarks, and logo books | [`design.how`](https://design.how) (`make-logo`) |
 | **Cloud GPU Allocation** | **Colab CLI** | Remote GPU sessions for neural TTS voice casting or heavy ML media jobs | `google-colab-cli` + [`scripts/colab-gpu-allocator.sh`](scripts/colab-gpu-allocator.sh) |
 
 ---
@@ -122,4 +121,4 @@ media-stack/
 
 The skills, docs, and helper scripts written in this repository are licensed under the **MIT License** ([`LICENSE`](LICENSE)).
 
-All linked upstream tools (`HyperFrames`, `FFrames`, `Baku` [GPL-3.0-or-later], `TakeOne`, `Cinetic` [MIT], `Earshot`, `Stageshow`, `Make Logo`) remain the property of their respective authors under their own licenses. This repository links to them and does not re-license third-party code.
+All linked upstream tools (`HyperFrames`, `FFrames`, `Baku` [GPL-3.0-or-later], `TakeOne`, `Cinetic` [MIT], `Earshot`, `Stageshow`) remain the property of their respective authors under their own licenses. This repository links to them and does not re-license third-party code.

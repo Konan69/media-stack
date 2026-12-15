@@ -31,7 +31,6 @@ npx --yes skills add benjitaylor/skills --skill stageshow -y || true
 
 cat <<'EOF'
 
-Done! Additional skills distributed with their own releases:
+Done! Install Baku separately from its release:
   - Baku (headless Blender 5.3): https://github.com/anomalyco/baku (symlink skills/baku from the release)
-  - Make Logo: https://design.how (well-known skill: make-logo)
 EOF

@@ -19,7 +19,6 @@ Start with the story and the deliverable, not the tool. Pick the smallest combin
 | Synthesized UI/foley/SFX + automated audio QA listening | **Earshot** | `Leonxlnx/earshot` (`earshot`) |
 | Real licensed soundtracks, deterministic mixing & mastering | **Real-Sound** | `Leonxlnx/earshot` (`real-sound`) |
 | Faux product UI illustrations & cursor walkthroughs | **Stageshow** | `benjitaylor/skills` (`stageshow`) |
-| Logos, marks, and wordmarks | **Make Logo** | `design.how` (`make-logo`) |
 | Stills, layered assets, art direction | **Image Direction** | `image-direction` (in this repo) |
 | Storyboarding, edit anatomy, motion catalog workflow | **Video Direction** | `video-direction` (in this repo) |
 

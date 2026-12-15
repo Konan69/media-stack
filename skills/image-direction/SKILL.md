@@ -11,7 +11,6 @@ Use this skill whenever a page, deck, social post, or motion shot needs a still 
 
 - **Real screenshot + code overlay** for any actual product UI. Image models hallucinate interfaces; never generate UI.
 - **Faux product UI in code (`stageshow`)** when you need clean marketing product shots or animated cursor illustrations.
-- **Logos (`make-logo`)** — design or craft marks intentionally rather than prompting generic raster logos.
 - **AI generation / editing** for original scenes, textures, hero metaphors, lighting/lens variants, and separated parallax layers.
 - **Real photography (Openverse / Wikimedia / licensed stock)** for editorial pieces and explainers where authenticity matters.
 
