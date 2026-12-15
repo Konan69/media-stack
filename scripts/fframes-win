@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# fframes-win — Run Windows-native fframes (Vulkan GPU + shared FFmpeg) from WSL2.
+#
+# WSL2 Vulkan exposes software llvmpipe, whereas native Windows Vulkan hits your
+# discrete GPU. This helper translates /mnt/<drive>/... paths via wslpath and
+# invokes Windows cargo/fframes without 9p filesystem overhead.
+#
+# Configuration (override via environment variables):
+#   FFMPEG_DIR_WIN   Path to Windows shared FFmpeg root (default: %USERPROFILE%\tools\ffmpeg-shared)
+#   LIBCLANG_WIN     Path to LLVM bin directory          (default: C:\Program Files\LLVM\bin)
+#   CARGO_BIN_WIN    Path to Windows cargo bin           (default: %USERPROFILE%\.cargo\bin)
+#
+# Usage:
+#   fframes-win doctor
+#   fframes-win new <name> <dir-under-/mnt/c-or-C:\> [extra cargo-fframes args...]
+#   fframes-win build <dir>
+#   fframes-win run <dir> [fframes cli args...]
+#   fframes-win cargo <dir> [cargo args...]
+set -euo pipefail
+
+win_user_profile() {
+  powershell.exe -NoProfile -Command '[Environment]::GetFolderPath("UserProfile")' </dev/null | tr -d '\r'
+}
+
+USER_PROFILE_WIN="${USER_PROFILE_WIN:-}"
+if [[ -z "${FFMPEG_DIR_WIN:-}" || -z "${CARGO_BIN_WIN:-}" ]]; then
+  USER_PROFILE_WIN="$(win_user_profile)"
+fi
+
+FFMPEG_DIR_WIN="${FFMPEG_DIR_WIN:-${USER_PROFILE_WIN}\\tools\\ffmpeg-shared}"
+LIBCLANG_WIN="${LIBCLANG_WIN:-C:\\Program Files\\LLVM\\bin}"
+CARGO_BIN_WIN="${CARGO_BIN_WIN:-${USER_PROFILE_WIN}\\.cargo\\bin}"
+
+die() { echo "fframes-win: $*" >&2; exit 2; }
+
+to_win_path() {
+  local p="$1"
+  if [[ "$p" =~ ^[A-Za-z]:\\ ]]; then
+    echo "$p"
+    return
+  fi
+  if [[ "$p" == /mnt/[a-zA-Z]/* || "$p" == /mnt/[a-zA-Z] ]]; then
+    wslpath -w "$p"
+    return
+  fi
+  die "Path '$p' is on the WSL filesystem. Put fframes crates on Windows NTFS (/mnt/c/... or C:\\...) so Windows cargo + native Vulkan run without 9p lag."
+}
+
+run_ps() {
+  local script="$1"
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "
+    \$ErrorActionPreference = 'Stop'
+    \$env:FFMPEG_DIR = '$FFMPEG_DIR_WIN'
+    \$env:LIBCLANG_PATH = '$LIBCLANG_WIN'
+    \$env:PATH = '$FFMPEG_DIR_WIN\bin;$CARGO_BIN_WIN;' + \$env:PATH
+    $script
+  " </dev/null
+}
+
+ps_quote() {
+  # Single-quote for PowerShell (escape ' as '')
+  printf "'%s'" "${1//\'/\'\'}"
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  help|-h|--help)
+    cat <<'EOF'
+fframes-win — Windows-native fframes helper for WSL2 (Vulkan GPU + shared FFmpeg)
+
+Commands:
+  fframes-win doctor                     Verify Windows Rust, cargo-fframes, LLVM, FFmpeg, and Vulkan GPU0
+  fframes-win new <name> <dir> [args..]  Scaffold a new fframes crate on Windows NTFS (/mnt/c/... or C:\...)
+  fframes-win build <dir>                Run `cargo build --release` on Windows
+  fframes-win run <dir> [args..]         Run the release binary (or `cargo run --release --`) with fframes CLI args
+  fframes-win cargo <dir> [args..]       Run any `cargo` subcommand in <dir> on Windows
+
+Environment overrides:
+  FFMPEG_DIR_WIN   Windows shared FFmpeg root (default: %USERPROFILE%\tools\ffmpeg-shared)
+  LIBCLANG_WIN     Windows LLVM bin dir       (default: C:\Program Files\LLVM\bin)
+  CARGO_BIN_WIN    Windows cargo bin dir      (default: %USERPROFILE%\.cargo\bin)
+EOF
+    ;;
+
+  doctor)
+    run_ps "
+      Write-Host ('rustc:          ' + (rustc --version))
+      Write-Host ('cargo-fframes:  ' + (Test-Path '$CARGO_BIN_WIN\cargo-fframes.exe'))
+      Write-Host ('libclang.dll:   ' + (Test-Path '$LIBCLANG_WIN\libclang.dll'))
+      Write-Host ('FFMPEG_DIR:     ' + (Test-Path '$FFMPEG_DIR_WIN\bin'))
+      vulkaninfo --summary | Select-String -Pattern 'GPU0|deviceName|deviceType' | Select-Object -First 4
+    "
+    ;;
+
+  new)
+    [[ $# -ge 2 ]] || die "usage: fframes-win new <name> <dir> [extra args...]"
+    name="$1"; dir_win="$(to_win_path "$2")"; shift 2
+    args_ps=""
+    for a in "$@"; do args_ps+=" $(ps_quote "$a")"; done
+    run_ps "& cargo-fframes new $(ps_quote "$name") --dir $(ps_quote "$dir_win") --format landscape --fps 30 --yes$args_ps"
+    ;;
+
+  build)
+    [[ $# -ge 1 ]] || die "usage: fframes-win build <dir>"
+    dir_win="$(to_win_path "$1")"
+    run_ps "Set-Location $(ps_quote "$dir_win"); cargo build --release"
+    ;;
+
+  run)
+    [[ $# -ge 1 ]] || die "usage: fframes-win run <dir> [fframes cli args...]"
+    dir_win="$(to_win_path "$1")"; shift
+    args_ps=""
+    for a in "$@"; do
+      if [[ "$a" == /mnt/[a-zA-Z]/* ]]; then
+        a="$(wslpath -w "$a")"
+      fi
+      args_ps+=" $(ps_quote "$a")"
+    done
+    run_ps "
+      Set-Location $(ps_quote "$dir_win")
+      \$exe = Get-ChildItem -Path 'target\release\*.exe' -ErrorAction SilentlyContinue | Where-Object { \$_.Name -notmatch 'build-script' } | Select-Object -First 1
+      if (\$exe) {
+        & \$exe.FullName$args_ps
+      } else {
+        cargo run --release --$args_ps
+      }
+    "
+    ;;
+
+  cargo)
+    [[ $# -ge 2 ]] || die "usage: fframes-win cargo <dir> <cargo args...>"
+    dir_win="$(to_win_path "$1")"; shift
+    args_ps=""
+    for a in "$@"; do args_ps+=" $(ps_quote "$a")"; done
+    run_ps "Set-Location $(ps_quote "$dir_win"); cargo$args_ps"
+    ;;
+
+  *)
+    die "unknown command '$cmd' (run 'fframes-win --help')"
+    ;;
+esac

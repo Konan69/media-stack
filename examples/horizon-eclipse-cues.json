@@ -1,0 +1,12 @@
+{
+  "fps": 30,
+  "total": 420,
+  "bpm": 75,
+  "events": [
+    { "f": 24, "id": "signal:lock", "kind": "hit" },
+    { "f": 72, "id": "eclipse:macro", "kind": "hit" },
+    { "f": 144, "id": "orbit:reveal", "kind": "hit" },
+    { "f": 240, "id": "jump:start", "kind": "hit" },
+    { "f": 312, "id": "shore:arrival", "kind": "hit" }
+  ]
+}
