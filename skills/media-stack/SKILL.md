@@ -13,7 +13,7 @@ Start with the story and the deliverable, not the tool. Pick the smallest combin
 | --- | --- | --- |
 | HTML/CSS/GSAP motion films, templates, timelines | **HyperFrames** | `heygen-com/hyperframes` (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`) |
 | Compiled GPU programmatic motion (Rust + SVG + Skia + FFmpeg) | **FFrames** | `dmtrKovalenko/fframes` (`fframes-video`) |
-| Film direction grammar & React/Remotion compositions | **Cinetic** | `Leonxlnx/cinetic` (`cinetic`) |
+| Film direction, pacing & launch-film craft guides | **Cinetic Studio** | `Leonxlnx/cinetic` (`cinetic-studio`) |
 | Screen Studio-style live web app walkthroughs | **TakeOne** | `atharvadeosthale/takeone` (`takeone`) |
 | Headless editable 3D scenes & transparent passes (Blender 5.3) | **Baku (`ba`)** | `anomalyco/baku` (`baku` skill in release) |
 | Synthesized UI/foley/SFX + automated audio QA listening | **Earshot** | `Leonxlnx/earshot` (`earshot`) |
@@ -24,7 +24,7 @@ Start with the story and the deliverable, not the tool. Pick the smallest combin
 
 ## Non-Negotiable Production Rules
 
-1. **Never write ad-hoc Python/Pillow frame loops** for motion video. Use **HyperFrames**, **FFrames**, or **Cinetic**.
+1. **Never write ad-hoc Python/Pillow/OpenCV frame loops** for motion video. Use **HyperFrames** or **FFrames** (and **Baku** for 3D).
 2. **List the full HyperFrames catalog before picking effects.** Run `npm run --silent catalog > "$WORK/catalog.tsv"` in `scripts/hyperframes-catalog` (or `hyperframes catalog --json`) before shortlisting or storyboarding so you don't repeat the same 3 effects from memory.
 3. **Never ask an image/video model to render UI or dense text.** Capture real screens (`takeone` for web, Simulator/QuickTime for iOS) or build faux UI in code (`stageshow`), and overlay typography programmatically.
 4. **Time a short draft before full renders.** Always render a 3–5s range or `--draft` pass first to verify pacing, framing, and GPU selection.

@@ -20,8 +20,8 @@ npx --yes skills add dmtrKovalenko/fframes -y || true
 echo "==> Installing TakeOne official skill (atharvadeosthale/takeone)..."
 npx --yes skills add atharvadeosthale/takeone -y || true
 
-echo "==> Installing Cinetic official skill (Leonxlnx/cinetic)..."
-npx --yes skills add Leonxlnx/cinetic -y || true
+echo "==> Installing Cinetic Studio direction skill (Leonxlnx/cinetic)..."
+npx --yes skills add Leonxlnx/cinetic --skill cinetic-studio -y || true
 
 echo "==> Installing Earshot & Real-Sound official skills (Leonxlnx/earshot)..."
 npx --yes skills add Leonxlnx/earshot -y || true

@@ -35,7 +35,7 @@ Before shortlisting effects or storyboarding (even if you later implement the mo
 
 Combine layers deliberately based on what each contributes:
 
-- **Programmatic motion (`hyperframes` / `fframes-video` / `cinetic`):** typography, data-driven cuts, templates, transitions, batch variants.
+- **Programmatic motion (`hyperframes` / `fframes-video`):** typography, data-driven cuts, templates, transitions, batch variants (pair with `cinetic-studio` for direction and pacing craft).
 - **Live web app capture (`takeone`):** deterministic Screen Studio-style walkthroughs with smooth cursor, click ripples, and eased zooms.
 - **Live iOS app capture:** `xcrun simctl io booted recordVideo` (Xcode Simulator) or QuickTime device capture, framed into `9:16` or `16:9` with device bezels in code.
 - **Editable 3D (`baku`):** whenever geometry, camera angle, lighting, or occlusion must change. Render transparent PNG sequences and composite in FFrames or HyperFrames.
